@@ -1,0 +1,14 @@
+# Local secrets — placeholders belong in .env.example
+.env
+.env.*
+!.env.example
+
+# Python virtual environment and tooling caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.pytest_tmp/
+.ruff_cache/
+.coverage
+htmlcov/
