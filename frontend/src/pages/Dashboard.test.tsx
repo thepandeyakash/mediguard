@@ -157,6 +157,40 @@ const PARTIAL_UNRESOLVED_REPORT: AnalysisReport = {
   disclaimer: 'MediGuard is a research prototype.',
 }
 
+const EXPLAIN_RESPONSE = {
+  ddinterEdge: {
+    medicineA: 'Warfarin',
+    medicineB: 'Ibuprofen',
+    severityRaw: 'Major',
+    sourceIds: ['DDInter11289/DDInter5640'],
+    sourceFiles: ['ddinter_downloads_code_B.csv'],
+    partialDataset: false,
+  },
+  fdaEvidence: {
+    retrievalStatus: 'available',
+    evidenceStatus: 'supporting_label_evidence_found',
+    retrievalReason: null,
+    ambiguousLabelCount: 0,
+    excerpts: [
+      {
+        excerptId: 'fda-warfarin-1',
+        labelId: 'set-warfarin',
+        sourceLink: 'https://api.fda.gov/drug/label.json',
+        section: 'drug_interactions',
+        text: 'Warfarin and ibuprofen are named in this label excerpt.',
+        explicitlyNamesPartner: true,
+      },
+    ],
+  },
+  aiExplanation: {
+    status: 'available',
+    message: 'AI-generated summary — may be incomplete.',
+    summary: 'The supplied label excerpt names both medicines.',
+    excerptIds: ['fda-warfarin-1'],
+  },
+  disclaimer: 'MediGuard is a research prototype.',
+}
+
 function makePngFile(name = 'prescription.png'): File {
   return new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47])], name, {
     type: 'image/png',
@@ -198,10 +232,11 @@ describe('Dashboard', () => {
     expect(screen.getByRole('region', { name: 'OCR text review' })).toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'Reviewed medicines' })).toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'Interaction report' })).toBeInTheDocument()
-
     expect(
-      screen.getByText('Stage 2 — Prescription intake and drug-interaction check'),
+      screen.getByRole('region', { name: 'Interaction overview' }),
     ).toBeInTheDocument()
+
+    expect(screen.queryByText(/Stage 2/)).not.toBeInTheDocument()
     expect(screen.getByText(ANALYSIS_IDLE_MESSAGE)).toBeInTheDocument()
     expect(screen.getByText(/not a substitute for advice/i)).toBeInTheDocument()
     expect(screen.getByText(/third-party service, for text extraction/i)).toBeInTheDocument()
@@ -414,10 +449,22 @@ describe('Dashboard', () => {
 
     expect(await screen.findByText('Analysis completed')).toBeInTheDocument()
     expect(screen.getByText('Warfarin + Ibuprofen')).toBeInTheDocument()
-    expect(screen.getByText('Major')).toBeInTheDocument()
+    expect(screen.getAllByText('Major').length).toBeGreaterThan(0)
+    expect(screen.getByRole('group', { name: /Interaction graph/i })).toBeInTheDocument()
     expect(screen.getByText(/ddinter_downloads_code_B.csv/i)).toBeInTheDocument()
     expect(screen.getByText(/ATC groups A, B, D, H, L, P, R, and V/i)).toBeInTheDocument()
     expect(screen.getByText(/Findings reflect records in a partial third-party dataset/i)).toBeInTheDocument()
+
+    const findingCard = screen.getByText('Warfarin + Ibuprofen').closest('li')
+    expect(findingCard).not.toHaveClass('ring-2')
+
+    await user.click(
+      screen.getByRole('button', {
+        name: /Select finding: Warfarin and Ibuprofen/i,
+      }),
+    )
+
+    expect(findingCard).toHaveClass('ring-2')
   })
 
   it('handles unresolved medicines and allows selecting a DDInter suggestion', async () => {
@@ -445,6 +492,35 @@ describe('Dashboard', () => {
     expect(screen.getByText('DDInter name: Acetaminophen')).toBeInTheDocument()
     expect(screen.queryByText('Partial analysis')).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Confirm medicine list' })).toBeEnabled()
+  })
+
+  it('loads FDA evidence per finding and clears it when the report becomes stale', async () => {
+    render(<Dashboard />)
+    const user = userEvent.setup({ delay: null })
+    await user.type(screen.getByLabelText('Medicine name'), 'Warfarin')
+    await user.click(screen.getByRole('button', { name: 'Add' }))
+    await user.type(screen.getByLabelText('Medicine name'), 'Ibuprofen')
+    await user.click(screen.getByRole('button', { name: 'Add' }))
+    await user.click(screen.getByRole('button', { name: 'Confirm medicine list' }))
+    stubFetchJson(SUCCESSFUL_ANALYSIS_REPORT)
+    await user.click(screen.getByRole('button', { name: 'Check drug interactions' }))
+    await screen.findByText('Analysis completed')
+
+    stubFetchJson(EXPLAIN_RESPONSE)
+    await user.click(screen.getByRole('button', { name: 'Explain with FDA evidence' }))
+    expect(await screen.findByText(/AI-generated summary — may be incomplete/i)).toBeInTheDocument()
+    expect(screen.getByText(/Warfarin and ibuprofen are named/i)).toBeInTheDocument()
+
+    const fdaDisclosure = screen
+      .getByText('FDA evidence and details')
+      .closest('details')
+    expect(fdaDisclosure).not.toHaveAttribute('open')
+    await user.click(screen.getByText('FDA evidence and details'))
+    expect(fdaDisclosure).toHaveAttribute('open')
+
+    await user.clear(screen.getByLabelText('Candidate medicine 1'))
+    await user.type(screen.getByLabelText('Candidate medicine 1'), 'Warfarin Sodium')
+    expect(screen.queryByText(/Warfarin and ibuprofen are named/i)).not.toBeInTheDocument()
   })
 
   it('displays API error when interaction check fails and recovers', async () => {

@@ -50,6 +50,49 @@ export interface InteractionFinding {
   evidence: EvidenceRef[]
 }
 
+export type FdaEvidenceStatus =
+  | 'supporting_label_evidence_found'
+  | 'general_label_warning_only'
+  | 'insufficient_evidence'
+
+export interface FdaLabelExcerpt {
+  excerptId: string
+  labelId: string
+  sourceLink: string
+  section: string
+  text: string
+  explicitlyNamesPartner: boolean
+}
+
+export interface ExplainFindingResponse {
+  ddinterEdge: {
+    medicineA: string
+    medicineB: string
+    severityRaw: string
+    sourceIds: string[]
+    sourceFiles: string[]
+    partialDataset: boolean
+  }
+  fdaEvidence: {
+    retrievalStatus: 'available' | 'evidence_unavailable'
+    evidenceStatus: FdaEvidenceStatus
+    retrievalReason?: string | null
+    ambiguousLabelCount: number
+    excerpts: FdaLabelExcerpt[]
+  }
+  aiExplanation: {
+    status:
+      | 'available'
+      | 'not_requested_insufficient_evidence'
+      | 'explanation_not_configured'
+      | 'explanation_unavailable'
+    message: string
+    summary?: string | null
+    excerptIds: string[]
+  }
+  disclaimer: string
+}
+
 export type AnalysisStatus = 'completed' | 'partial'
 
 export interface DatasetInfo {

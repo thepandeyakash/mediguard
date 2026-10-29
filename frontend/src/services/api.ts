@@ -2,6 +2,7 @@ import type {
   AnalysisMedicineInput,
   AnalysisReport,
   DrugNameSuggestion,
+  ExplainFindingResponse,
 } from '../types/analysis'
 import type { ApiErrorResponse, OcrExtractResponse } from '../types/ocr'
 
@@ -161,6 +162,30 @@ export async function checkDrugInteractions(
   }
 
   return body
+}
+
+export async function explainFinding(
+  medicineA: string,
+  medicineB: string,
+): Promise<ExplainFindingResponse> {
+  let response: Response
+  try {
+    response = await fetch(`${API_BASE_URL}/analysis/explain`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ medicineA, medicineB }),
+    })
+  } catch (error) {
+    throw new Error(connectivityMessage('retrieve FDA evidence'), { cause: error })
+  }
+  const body = await readJson(response)
+  if (!response.ok) {
+    throw new Error(apiErrorMessage(body, response.status, 'The FDA evidence request failed'))
+  }
+  if (typeof body !== 'object' || body === null || !('fdaEvidence' in body) || !('aiExplanation' in body)) {
+    throw new Error('The server returned an unexpected evidence response. Please try again.')
+  }
+  return body as ExplainFindingResponse
 }
 
 /** Search the loaded DDInter drug-name list. Never guesses a name. */

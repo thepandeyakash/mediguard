@@ -110,7 +110,7 @@ export function DrugNameAutocomplete({ label, onSelect }: DrugNameAutocompletePr
                 className="flex w-full items-center justify-between gap-2 rounded-md border border-slate-200 px-2 py-1.5 text-left text-xs text-slate-800 hover:border-teal-300 hover:bg-teal-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
               >
                 <span className="font-medium">{suggestion.name}</span>
-                <span className="shrink-0 text-[10px] text-slate-400">
+                <span className="shrink-0 text-xs text-slate-400">
                   {suggestion.ddinterId}
                 </span>
               </button>
@@ -125,7 +125,7 @@ export function DrugNameAutocomplete({ label, onSelect }: DrugNameAutocompletePr
         </p>
       ) : null}
 
-      <p className="mt-1.5 text-[11px] leading-relaxed text-slate-500">
+      <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
         Suggestions come from the real loaded DDInter name list. {DDINTER_MATCH_NOTE}
       </p>
     </div>

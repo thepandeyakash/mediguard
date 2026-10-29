@@ -4,13 +4,16 @@ import { Disclaimer } from '../components/Disclaimer'
 import { Header } from '../components/Header'
 import { OcrReview, type OcrStatus } from '../components/OcrReview'
 import { PrescriptionInput } from '../components/PrescriptionInput'
+import { InteractionOverview } from '../components/InteractionOverview'
 import { ReportPanel } from '../components/ReportPanel'
 import { validateFile } from '../lib/fileValidation'
-import { checkDrugInteractions, extractPrescriptionText } from '../services/api'
+import { findingKey, medicinePairKey } from '../lib/findings'
+import { checkDrugInteractions, explainFinding, extractPrescriptionText } from '../services/api'
 import type { OcrExtractResponse } from '../types/ocr'
 import type {
   AnalysisMedicineInput,
   AnalysisReport,
+  ExplainFindingResponse,
   ReviewedMedicine,
 } from '../types/analysis'
 
@@ -28,12 +31,20 @@ export function Dashboard() {
   const [report, setReport] = useState<AnalysisReport | null>(null)
   const [analysisLoading, setAnalysisLoading] = useState(false)
   const [analysisError, setAnalysisError] = useState<string | null>(null)
+  const [explanations, setExplanations] = useState<Record<string, ExplainFindingResponse>>({})
+  const [explanationLoading, setExplanationLoading] = useState<Record<string, boolean>>({})
+  const [explanationErrors, setExplanationErrors] = useState<Record<string, string>>({})
+  const [focusedFindingKey, setFocusedFindingKey] = useState<string | null>(null)
   const nextCandidateId = useRef(1)
 
   function invalidateAnalysis() {
     setConfirmed(false)
     setReport(null)
     setAnalysisError(null)
+    setExplanations({})
+    setExplanationLoading({})
+    setExplanationErrors({})
+    setFocusedFindingKey(null)
   }
 
   function clearOcrState() {
@@ -155,6 +166,10 @@ export function Dashboard() {
     setConfirmed(true)
     setReport(null)
     setAnalysisError(null)
+    setExplanations({})
+    setExplanationLoading({})
+    setExplanationErrors({})
+    setFocusedFindingKey(null)
   }
 
   async function handleCheckInteractions() {
@@ -164,6 +179,9 @@ export function Dashboard() {
 
     setAnalysisLoading(true)
     setAnalysisError(null)
+    setExplanations({})
+    setExplanationErrors({})
+    setFocusedFindingKey(null)
 
     const payload: AnalysisMedicineInput[] = candidates.map((candidate) => ({
       rawName: candidate.name.trim(),
@@ -184,28 +202,50 @@ export function Dashboard() {
     }
   }
 
+  async function handleExplain(medicineA: string, medicineB: string) {
+    const key = medicinePairKey(medicineA, medicineB)
+    if (explanationLoading[key]) return
+    setExplanationLoading((previous) => ({ ...previous, [key]: true }))
+    setExplanationErrors((previous) => ({ ...previous, [key]: '' }))
+    try {
+      const result = await explainFinding(medicineA, medicineB)
+      setExplanations((previous) => ({ ...previous, [key]: result }))
+    } catch (error) {
+      setExplanationErrors((previous) => ({
+        ...previous,
+        [key]: error instanceof Error ? error.message : 'Could not retrieve FDA evidence.',
+      }))
+    } finally {
+      setExplanationLoading((previous) => ({ ...previous, [key]: false }))
+    }
+  }
+
+  function handleNodeSelect(medicine: string) {
+    const relatedFinding = report?.findings.find(
+      (finding) => finding.matchedA === medicine || finding.matchedB === medicine,
+    )
+    if (relatedFinding) {
+      setFocusedFindingKey(findingKey(relatedFinding))
+    }
+  }
+
   return (
     <div className="min-h-screen bg-slate-50">
       <Header />
 
-      <main className="mx-auto w-full max-w-6xl px-4 pb-10 pt-6 sm:px-6 lg:px-8">
-        <div className="mb-6 flex flex-col gap-2 rounded-xl border border-teal-200 bg-teal-50/70 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="text-sm font-semibold text-teal-950">
-              Stage 2 — Prescription intake and drug-interaction check
-            </p>
-            <p className="mt-0.5 text-sm leading-relaxed text-teal-900/80">
-              Extract text, confirm medicines, and check pairwise interactions against a local DDInter
-              dataset with conservative RxNorm normalization. Not medical advice.
-            </p>
-          </div>
-          <span className="shrink-0 self-start rounded-full border border-teal-300 bg-white px-2.5 py-1 text-xs font-medium text-teal-800 sm:self-auto">
-            Local DDInter lookup
-          </span>
+      <main className="mx-auto w-full max-w-7xl px-4 pb-16 pt-8 sm:px-6 lg:px-8">
+        <div className="mb-6 max-w-3xl">
+          <h2 className="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">
+            Medication interaction review
+          </h2>
+          <p className="mt-1.5 text-sm leading-relaxed text-slate-600 sm:text-base">
+            Upload or enter a prescription, review each medicine, then check pairwise interactions
+            against the local DDInter dataset.
+          </p>
         </div>
 
-        <div className="grid gap-6 lg:grid-cols-5">
-          <div className="space-y-6 lg:col-span-3">
+        <div className="grid items-start gap-6 lg:grid-cols-12">
+          <div className="space-y-6 lg:col-span-5">
             <PrescriptionInput
               file={selectedFile}
               fileError={fileError}
@@ -228,7 +268,7 @@ export function Dashboard() {
             />
           </div>
 
-          <div className="space-y-6 lg:col-span-2">
+          <div className="space-y-6 lg:col-span-7">
             <CandidateList
               candidates={candidates}
               confirmed={confirmed}
@@ -240,15 +280,29 @@ export function Dashboard() {
               onSetDdinterName={handleSetDdinterName}
             />
 
-            <ReportPanel
-              confirmedCount={confirmed ? candidates.length : 0}
+            <InteractionOverview
               report={report}
-              loading={analysisLoading}
-              error={analysisError}
-              onCheck={handleCheckInteractions}
-              onApplySuggestion={handleApplySuggestion}
+              focusedFindingKey={focusedFindingKey}
+              onFindingFocus={setFocusedFindingKey}
+              onNodeSelect={handleNodeSelect}
             />
           </div>
+        </div>
+
+        <div className="mt-6">
+          <ReportPanel
+            confirmedCount={confirmed ? candidates.length : 0}
+            report={report}
+            loading={analysisLoading}
+            error={analysisError}
+            onCheck={handleCheckInteractions}
+            onApplySuggestion={handleApplySuggestion}
+            explanations={explanations}
+            explanationLoading={explanationLoading}
+            explanationErrors={explanationErrors}
+            onExplain={handleExplain}
+            focusedFindingKey={focusedFindingKey}
+          />
         </div>
 
         <Disclaimer />

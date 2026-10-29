@@ -23,7 +23,7 @@ const inputClass =
 function ResolutionNote({ resolution }: { resolution: MedicineResolution }) {
   if (resolution.status === 'resolved') {
     return (
-      <p className="mt-1.5 rounded-md bg-slate-50 px-2 py-1.5 text-[11px] leading-relaxed text-slate-600">
+      <p className="mt-1.5 rounded-md bg-slate-50 px-2 py-1.5 text-xs leading-relaxed text-slate-600">
         <span className="font-medium text-slate-800">Matched:</span>{' '}
         {resolution.ddinterName}
         {resolution.ingredientName &&
@@ -48,7 +48,7 @@ function ResolutionNote({ resolution }: { resolution: MedicineResolution }) {
   return (
     <p
       role="status"
-      className="mt-1.5 rounded-md border border-amber-200 bg-amber-50 px-2 py-1.5 text-[11px] leading-relaxed text-amber-900"
+      className="mt-1.5 rounded-md border border-amber-200 bg-amber-50 px-2 py-1.5 text-xs leading-relaxed text-amber-900"
     >
       <span className="font-medium">Needs review:</span> {message}
     </p>
@@ -118,7 +118,7 @@ export function CandidateList({
               >
                 <div className="mb-2 flex items-center justify-between gap-2">
                   <span
-                    className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium ring-1 ring-inset ${
+                    className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${
                       candidate.source === 'ocr'
                         ? 'bg-sky-50 text-sky-800 ring-sky-200'
                         : 'bg-violet-50 text-violet-800 ring-violet-200'
@@ -162,14 +162,14 @@ export function CandidateList({
                       <p className="text-xs font-medium text-teal-950">
                         DDInter name: {candidate.ddinterName}
                       </p>
-                      <p className="mt-0.5 text-[11px] leading-relaxed text-teal-900/80">
+                      <p className="mt-0.5 text-xs leading-relaxed text-teal-900/80">
                         {DDINTER_MATCH_NOTE}
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={() => onSetDdinterName(candidate.id, null)}
-                      className="shrink-0 rounded-md px-1.5 py-1 text-[11px] font-medium text-teal-900 underline-offset-2 hover:bg-white hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
+                      className="shrink-0 rounded-md px-1.5 py-1 text-xs font-medium text-teal-900 underline-offset-2 hover:bg-white hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
                     >
                       Clear
                     </button>

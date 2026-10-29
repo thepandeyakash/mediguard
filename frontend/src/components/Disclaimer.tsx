@@ -21,14 +21,19 @@ export function Disclaimer() {
             <LockIcon className="mt-0.5 h-5 w-5 shrink-0 text-slate-400" />
             <div>
               <h3 className="text-sm font-semibold text-slate-800">
-                Privacy and third-party OCR
+                Privacy and external evidence services
               </h3>
               <p className="mt-1 text-sm leading-relaxed text-slate-600">
-                Uploading a prescription sends the file to OCR.space, a third-party service, for
+                Prescription images and PDFs are uploaded to OCR.space, a third-party service, for
                 text extraction. The MediGuard backend processes uploads in memory and does not
                 persist prescription files to disk, but OCR.space processes the file independently
-                under its own terms. We cannot promise that third-party processing is
-                confidential or compliant with any medical privacy regulation.
+                under its own terms. We cannot promise that third-party processing is confidential
+                or compliant with any medical privacy regulation.
+              </p>
+              <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                When you request an explanation, resolved medicine identities and relevant FDA
+                label evidence may be sent to openFDA and Gemini. Prescription images and raw OCR
+                text are not sent to either service.
               </p>
               <p className="mt-2 text-sm font-medium text-slate-700">
                 Use synthetic or anonymized prescriptions only. Do not upload real patient data.

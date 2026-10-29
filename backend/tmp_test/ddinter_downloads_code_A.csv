@@ -1,0 +1,4 @@
+DDInterID_A,Drug_A,DDInterID_B,Drug_B,Level
+SYN1,Alpha,SYN2,Beta,Major
+SYN1,Alpha,SYN3,Gamma,Unknown
+SYN2,Beta,SYN3,Gamma,Minor

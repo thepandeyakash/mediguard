@@ -31,7 +31,10 @@ export function SectionCard({
             {step}
           </span>
           <div className="min-w-0">
-            <h2 id={headingId} className="text-base font-semibold text-slate-900">
+            <h2
+              id={headingId}
+              className="text-lg font-semibold tracking-tight text-slate-900"
+            >
               {title}
             </h2>
             {description ? (

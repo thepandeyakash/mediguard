@@ -24,6 +24,8 @@ class Settings(BaseSettings):
     app_name: str = "mediguard-backend"
     ocr_space_api_key: SecretStr | None = None
     gemini_api_key: SecretStr | None = None
+    gemini_model: str | None = None
+    openfda_api_key: SecretStr | None = None
     allowed_origins: str = "http://localhost:5173"
     max_upload_size_mb: int = 1
     ocr_space_api_url: str = "https://api.ocr.space/parse/image"
@@ -34,12 +36,23 @@ class Settings(BaseSettings):
     rxnorm_timeout_seconds: float = 10.0
     rxnorm_max_attempts: int = 3
     max_analysis_medicines: int = 20
+    openfda_base_url: str = "https://api.fda.gov"
+    openfda_timeout_seconds: float = 4.0
+    openfda_result_limit: int = 6
 
-    @field_validator("ocr_space_api_key", "gemini_api_key", mode="before")
+    @field_validator("ocr_space_api_key", "gemini_api_key", "openfda_api_key", mode="before")
     @classmethod
     def blank_secret_is_none(cls, value: object) -> object:
         if value is None or isinstance(value, SecretStr):
             return value
+        text = str(value).strip()
+        return text or None
+
+    @field_validator("gemini_model", mode="before")
+    @classmethod
+    def blank_model_is_none(cls, value: object) -> object:
+        if value is None:
+            return None
         text = str(value).strip()
         return text or None
 
@@ -71,12 +84,34 @@ class Settings(BaseSettings):
             raise ValueError("MAX_ANALYSIS_MEDICINES must be at least 1")
         return value
 
+    @field_validator("openfda_timeout_seconds")
+    @classmethod
+    def positive_openfda_timeout(cls, value: float) -> float:
+        if value <= 0:
+            raise ValueError("OPENFDA_TIMEOUT_SECONDS must be greater than 0")
+        return value
+
+    @field_validator("openfda_result_limit")
+    @classmethod
+    def valid_openfda_result_limit(cls, value: int) -> int:
+        if not 1 <= value <= 10:
+            raise ValueError("OPENFDA_RESULT_LIMIT must be between 1 and 10")
+        return value
+
     @field_validator("rxnorm_base_url")
     @classmethod
     def clean_rxnorm_base_url(cls, value: str) -> str:
         cleaned = value.strip().rstrip("/")
         if not cleaned:
             raise ValueError("RXNORM_BASE_URL must not be blank")
+        return cleaned
+
+    @field_validator("openfda_base_url")
+    @classmethod
+    def clean_openfda_base_url(cls, value: str) -> str:
+        cleaned = value.strip().rstrip("/")
+        if not cleaned:
+            raise ValueError("OPENFDA_BASE_URL must not be blank")
         return cleaned
 
     @property
@@ -100,6 +135,14 @@ class Settings(BaseSettings):
     @property
     def ocr_configured(self) -> bool:
         return self.ocr_space_api_key is not None
+
+    @property
+    def openfda_configured(self) -> bool:
+        return self.openfda_api_key is not None
+
+    @property
+    def gemini_configured(self) -> bool:
+        return self.gemini_api_key is not None and self.gemini_model is not None
 
 
 @lru_cache
