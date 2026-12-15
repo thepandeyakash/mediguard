@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 
 interface SectionCardProps {
   step: string
+  eyebrow?: string
   title: string
   description?: string
   children: ReactNode
@@ -11,6 +12,7 @@ interface SectionCardProps {
 
 export function SectionCard({
   step,
+  eyebrow,
   title,
   description,
   children,
@@ -23,22 +25,30 @@ export function SectionCard({
     <section
       id={id}
       aria-labelledby={headingId}
-      className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
+      className="group/card relative scroll-mt-24 rounded-3xl border border-slate-900/5 bg-white p-5 shadow-soft transition-shadow duration-300 hover:shadow-lift sm:p-7"
     >
-      <div className="mb-4 flex items-start justify-between gap-3">
-        <div className="flex min-w-0 items-start gap-3">
-          <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-teal-50 text-sm font-semibold text-teal-700 ring-1 ring-inset ring-teal-600/20">
+      <div className="mb-5 flex flex-wrap items-start justify-between gap-4">
+        <div className="flex min-w-0 items-start gap-4">
+          <span
+            aria-hidden="true"
+            className="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-50 via-white to-white text-base font-semibold text-teal-800 ring-1 ring-inset ring-teal-700/15 shadow-[inset_0_1px_0_rgb(255_255_255/0.9)]"
+          >
             {step}
           </span>
           <div className="min-w-0">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-teal-700/80">
+              {eyebrow ?? `Step ${step}`}
+            </p>
             <h2
               id={headingId}
-              className="text-lg font-semibold tracking-tight text-slate-900"
+              className="mt-0.5 text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl"
             >
               {title}
             </h2>
             {description ? (
-              <p className="mt-1 text-sm leading-relaxed text-slate-600">{description}</p>
+              <p className="mt-1.5 max-w-2xl text-[0.95rem] leading-relaxed text-slate-500">
+                {description}
+              </p>
             ) : null}
           </div>
         </div>

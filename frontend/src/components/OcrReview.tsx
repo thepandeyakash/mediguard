@@ -18,9 +18,9 @@ interface OcrReviewProps {
 }
 
 const textareaClass =
-  'w-full resize-y rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-sm ' +
-  'leading-relaxed text-slate-900 focus:border-teal-600 focus:outline-none focus:ring-2 ' +
-  'focus:ring-teal-600/20'
+  'w-full resize-y rounded-xl border border-slate-300/90 bg-white px-3.5 py-3 font-mono text-[0.95rem] ' +
+  'leading-relaxed text-slate-900 shadow-[inset_0_1px_2px_rgb(15_23_42/0.04)] ' +
+  'focus:border-teal-600 focus:outline-none focus:ring-4 focus:ring-teal-600/15'
 
 export function OcrReview({
   result,
@@ -45,17 +45,28 @@ export function OcrReview({
     <SectionCard
       id="ocr-review"
       step="2"
+      eyebrow="Check the text"
       title="OCR text review"
-      description="Check the extracted text against the original document. Lines are not classified as medicines automatically."
+      description="Read what the computer found, correct it if needed, then choose the lines that are actually medicines."
     >
       {status === 'loading' ? (
         <div
           role="status"
           aria-live="polite"
-          className="flex items-center gap-3 rounded-lg border border-slate-200 bg-slate-50 px-4 py-6 text-sm text-slate-700"
+          className="overflow-hidden rounded-2xl border border-slate-900/5 bg-white shadow-soft"
         >
-          <SpinnerIcon className="h-5 w-5 animate-spin text-teal-700" />
-          <span>Extracting text from your prescription…</span>
+          <div className="flex items-center gap-3 px-4 py-5">
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-teal-50 text-teal-700">
+              <SpinnerIcon className="h-5 w-5 animate-spin" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-base font-medium text-slate-900">
+                Extracting text from your prescription…
+              </p>
+              <p className="mt-0.5 text-sm text-slate-500">This usually takes a few seconds.</p>
+            </div>
+          </div>
+          <div className="shimmer h-1.5 w-full" />
         </div>
       ) : null}
 
@@ -64,7 +75,7 @@ export function OcrReview({
           <Alert variant="error" title="OCR failed">
             {error}
           </Alert>
-          <p className="text-xs text-slate-500">
+          <p className="text-sm leading-relaxed text-slate-500">
             The file was not stored. You can retry the extraction or enter medicine names
             manually.
           </p>
@@ -72,48 +83,50 @@ export function OcrReview({
       ) : null}
 
       {status === 'idle' && !result ? (
-        <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-slate-300 bg-slate-50/60 px-4 py-8 text-center">
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-slate-400 ring-1 ring-slate-200">
-            <ClipboardIcon className="h-5 w-5" />
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-slate-50/50 px-5 py-10 text-center">
+          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-slate-400 shadow-sm ring-1 ring-slate-900/5">
+            <ClipboardIcon className="h-6 w-6" />
           </span>
-          <p className="mt-3 text-sm font-medium text-slate-700">No OCR text yet</p>
-          <p className="mt-1 max-w-sm text-xs leading-relaxed text-slate-500">
-            Upload a prescription and run extraction. Extracted text will appear here for
-            review before you add any candidates.
+          <p className="mt-3 text-base font-semibold text-slate-800">No OCR text yet</p>
+          <p className="mt-1.5 max-w-sm text-sm leading-relaxed text-slate-500">
+            Upload a prescription and run extraction. Extracted text will appear here for review
+            before you add any candidates.
           </p>
         </div>
       ) : null}
 
       {result ? (
-        <div className="space-y-4">
-          <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 font-medium">
-              <FileIcon className="h-3.5 w-3.5" />
+        <div className="space-y-5">
+          <div className="flex flex-wrap items-center gap-2 text-sm">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 font-medium text-slate-700">
+              <FileIcon className="h-4 w-4 text-slate-500" />
               {result.page_count} {result.page_count === 1 ? 'page' : 'pages'}
             </span>
-            <span className="rounded-full bg-slate-100 px-2.5 py-1 font-medium">OCR.space</span>
+            <span className="rounded-full bg-slate-100 px-2.5 py-1 font-medium text-slate-700">
+              {result.provider || 'OCR.space'}
+            </span>
             {result.processing_time_ms !== null ? (
-              <span className="rounded-full bg-slate-100 px-2.5 py-1 font-medium">
+              <span className="rounded-full bg-slate-100 px-2.5 py-1 font-medium text-slate-700">
                 {result.processing_time_ms} ms
               </span>
             ) : null}
-            <span className="rounded-full bg-amber-50 px-2.5 py-1 font-medium text-amber-800 ring-1 ring-inset ring-amber-200">
+            <span className="rounded-full bg-amber-100/80 px-2.5 py-1 font-medium text-amber-900">
               Unverified text
             </span>
           </div>
 
           {result.warning ? <Alert variant="warning">{result.warning}</Alert> : null}
 
-          <div>
-            <div className="mb-1.5 flex items-center justify-between gap-2">
-              <label htmlFor="ocr-text" className="text-sm font-medium text-slate-800">
+          <div className="rounded-2xl border border-slate-900/5 bg-white p-4 shadow-soft">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <label htmlFor="ocr-text" className="text-base font-semibold text-slate-900">
                 Extracted text (editable)
               </label>
               {text !== result.text ? (
                 <button
                   type="button"
                   onClick={onResetText}
-                  className="text-xs font-medium text-teal-700 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
+                  className="rounded-lg px-2 py-1 text-sm font-semibold text-teal-800 underline-offset-2 hover:bg-teal-50 hover:underline"
                 >
                   Reset to raw OCR text
                 </button>
@@ -122,30 +135,36 @@ export function OcrReview({
             <textarea
               id="ocr-text"
               value={text}
-              rows={7}
+              rows={10}
               onChange={(event) => onTextChange(event.target.value)}
               className={textareaClass}
             />
-            <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
-              Correct obvious OCR errors here. This changes only the text shown for review, not
-              the original file.
+            <p className="mt-2 text-sm leading-relaxed text-slate-500">
+              If the computer read a word wrong, fix it here. This changes only the text shown for
+              review, not the original file.
             </p>
           </div>
 
-          <div>
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="text-sm font-medium text-slate-800">
+          <div className="rounded-2xl border border-slate-900/5 bg-white p-4 shadow-soft">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h3 className="text-base font-semibold text-slate-900">
                 Lines you can add ({lines.length})
               </h3>
-              <span className="text-xs text-slate-500">Nothing is added automatically</span>
+              <span className="rounded-full bg-teal-50 px-2.5 py-1 text-sm font-medium text-teal-800">
+                Nothing is added automatically
+              </span>
             </div>
+            <p className="mt-1.5 text-sm leading-relaxed text-slate-500">
+              Add the lines that name a medicine. Headings, dates, and instructions can be left
+              alone.
+            </p>
 
             {lines.length === 0 ? (
-              <p className="mt-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-3 text-sm text-slate-600">
+              <p className="mt-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-4 text-base text-slate-600">
                 No non-empty lines remain. Add medicine names manually instead.
               </p>
             ) : (
-              <ul className="mt-2 max-h-72 space-y-2 overflow-y-auto pr-1">
+              <ul className="mt-3 space-y-1.5">
                 {lines.map((line, index) => {
                   const alreadyAdded = existingNames.has(line.toLowerCase())
                   return (
@@ -155,24 +174,33 @@ export function OcrReview({
                         onClick={() => onSelectLine(line)}
                         disabled={alreadyAdded}
                         aria-label={`Add line ${index + 1} as a candidate medicine`}
-                        className="group flex w-full items-start gap-3 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-left hover:border-teal-400 hover:bg-teal-50/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-50"
+                        className="group/line line-row flex w-full items-center gap-3 rounded-xl border border-transparent px-2.5 py-2.5 text-left hover:border-teal-200 hover:bg-teal-50/60 disabled:cursor-not-allowed disabled:bg-transparent disabled:hover:border-transparent"
                       >
-                        <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-medium text-slate-600">
+                        <span
+                          aria-hidden="true"
+                          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
+                            alreadyAdded
+                              ? 'bg-emerald-100 text-emerald-700'
+                              : 'bg-slate-100 text-slate-500 group-hover/line:bg-white group-hover/line:text-teal-800'
+                          }`}
+                        >
                           {index + 1}
                         </span>
-                        <span className="min-w-0 flex-1 break-words font-mono text-sm leading-relaxed text-slate-800">
+                        <span className="min-w-0 flex-1 break-words font-mono text-[0.95rem] leading-relaxed text-slate-800">
                           {line}
                         </span>
                         <span
-                          className={`mt-0.5 inline-flex shrink-0 items-center gap-1 text-xs font-medium ${
-                            alreadyAdded ? 'text-emerald-700' : 'text-teal-700'
+                          className={`inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-sm font-semibold ${
+                            alreadyAdded
+                              ? 'text-emerald-700'
+                              : 'text-teal-800 group-hover/line:bg-white'
                           }`}
                         >
                           {alreadyAdded ? (
                             'Added'
                           ) : (
                             <>
-                              <PlusIcon className="h-3.5 w-3.5" />
+                              <PlusIcon className="h-4 w-4" />
                               Add
                             </>
                           )}

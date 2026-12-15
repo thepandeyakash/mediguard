@@ -3,18 +3,230 @@
 @theme {
   --font-sans:
     'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono:
+    ui-monospace, SFMono-Regular, 'Cascadia Mono', 'Segoe UI Mono', Menlo, Consolas, monospace;
+
+  /* A slightly larger, calmer type scale for non-technical and older readers. */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.25rem;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.5rem;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.625rem;
+  --text-lg: 1.1875rem;
+  --text-lg--line-height: 1.75rem;
+  --text-xl: 1.375rem;
+  --text-xl--line-height: 1.9375rem;
+  --text-2xl: 1.6875rem;
+  --text-2xl--line-height: 2.1875rem;
+  --text-3xl: 2rem;
+  --text-3xl--line-height: 2.5rem;
+  --text-4xl: 2.5rem;
+  --text-4xl--line-height: 1.15;
+  --text-5xl: 3.25rem;
+  --text-5xl--line-height: 1.05;
+
+  /* Soft-neutral canvas with white surfaces and a restrained teal accent. */
+  --color-canvas: #f5f8f7;
+  --color-surface: #ffffff;
+  --color-brand: #0f766e;
+  --color-brand-deep: #115e59;
+  --color-hairline: #e4ebe9;
+
+  --shadow-soft: 0 1px 2px rgb(15 23 42 / 0.04), 0 10px 30px -22px rgb(15 23 42 / 0.28);
+  --shadow-lift: 0 2px 6px rgb(15 23 42 / 0.05), 0 22px 48px -28px rgb(15 23 42 / 0.38);
+}
+
+/* Gentle entrance animation; disabled under prefers-reduced-motion via base layer. */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: -200% 0;
+  }
+  to {
+    background-position: 200% 0;
+  }
 }
 
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
   }
 
   body {
-    @apply bg-slate-50 font-sans text-slate-900 antialiased;
+    @apply bg-canvas font-sans text-slate-700 antialiased;
+    background-image:
+      radial-gradient(64rem 42rem at 8% -12%, #e4f3f0 0%, transparent 62%),
+      radial-gradient(52rem 34rem at 102% -4%, #edf6f4 0%, transparent 58%);
+    background-attachment: fixed;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply text-slate-900;
+    text-wrap: balance;
+  }
+
+  /* One predictable, high-contrast focus treatment for every control. */
+  :focus-visible {
+    outline: 3px solid #0f766e;
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  textarea:focus-visible,
+  input:focus-visible {
+    outline-offset: 1px;
   }
 
   ::selection {
     @apply bg-teal-200 text-teal-950;
+  }
+
+  /* Smooth, uniform micro-interactions for every control. */
+  button:not(:disabled),
+  a,
+  summary {
+    transition:
+      background-color 160ms ease,
+      border-color 160ms ease,
+      color 160ms ease,
+      box-shadow 160ms ease,
+      transform 160ms ease,
+      opacity 160ms ease;
+  }
+
+  button:not(:disabled):active {
+    transform: translateY(1px);
+  }
+
+  details > summary {
+    position: relative;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  details > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  /* Rotating chevron for collapsible sections. */
+  details > summary::before {
+    content: '';
+    flex-shrink: 0;
+    width: 0;
+    height: 0;
+    border-left: 6px solid currentColor;
+    border-top: 5px solid transparent;
+    border-bottom: 5px solid transparent;
+    opacity: 0.5;
+    transition: transform 180ms ease;
+  }
+
+  details[open] > summary::before {
+    transform: rotate(90deg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* Visually hidden until it receives keyboard focus. */
+  .skip-link {
+    position: fixed;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 60;
+    padding: 0.75rem 1.25rem;
+    border-radius: 0.75rem;
+    background: #0f766e;
+    color: #ffffff;
+    font-weight: 600;
+    box-shadow: 0 12px 28px -14px rgb(15 118 110 / 0.8);
+    transform: translateY(-250%);
+    transition: transform 140ms ease-out;
+  }
+
+  .skip-link:focus-visible {
+    transform: translateY(0);
+  }
+
+  /* Staggered entrance for page sections. */
+  .animate-fade-up {
+    animation: fade-up 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* Subtle lift on interactive cards. */
+  .card-lift {
+    transition:
+      transform 200ms ease,
+      box-shadow 200ms ease,
+      border-color 200ms ease;
+  }
+
+  .card-lift:not(.ring-2):hover {
+    transform: translateY(-2px);
+    border-color: #a7ded6;
+    box-shadow: 0 20px 40px -28px rgb(15 23 42 / 0.5);
+  }
+
+  /* Highlight row under the pointer in the OCR line list. */
+  .line-row:hover:not(:disabled) {
+    transform: translateX(3px);
+  }
+
+  /* Progress rail between step dots. */
+  .step-rail {
+    background: linear-gradient(
+      to right,
+      #0f766e var(--rail-progress, 0%),
+      #dbe4e2 var(--rail-progress, 0%)
+    );
+  }
+
+  /* Glassy sticky header. */
+  .glass {
+    background: rgb(255 255 255 / 0.82);
+    backdrop-filter: saturate(180%) blur(14px);
+  }
+
+  /* Loading shimmer used by placeholder panels. */
+  .shimmer {
+    background: linear-gradient(
+      90deg,
+      rgb(241 245 244) 25%,
+      rgb(255 255 255) 37%,
+      rgb(241 245 244) 63%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.6s linear infinite;
   }
 }

@@ -11,21 +11,21 @@ interface AlertProps {
 }
 
 const VARIANT_STYLES: Record<AlertVariant, string> = {
-  error: 'border-rose-200 bg-rose-50 text-rose-900',
-  warning: 'border-amber-200 bg-amber-50 text-amber-900',
-  success: 'border-emerald-200 bg-emerald-50 text-emerald-900',
-  info: 'border-sky-200 bg-sky-50 text-sky-900',
+  error: 'border-rose-200/80 bg-rose-50/70 text-rose-950',
+  warning: 'border-amber-200/80 bg-amber-50/70 text-amber-950',
+  success: 'border-emerald-200/80 bg-emerald-50/70 text-emerald-950',
+  info: 'border-sky-200/80 bg-sky-50/70 text-sky-950',
 }
 
-const ICON_STYLES: Record<AlertVariant, string> = {
-  error: 'text-rose-600',
-  warning: 'text-amber-600',
-  success: 'text-emerald-600',
-  info: 'text-sky-600',
+const ICON_BADGE: Record<AlertVariant, string> = {
+  error: 'bg-rose-100/90 text-rose-700',
+  warning: 'bg-amber-100/90 text-amber-700',
+  success: 'bg-emerald-100/90 text-emerald-700',
+  info: 'bg-sky-100/90 text-sky-700',
 }
 
 function AlertIcon({ variant }: { variant: AlertVariant }) {
-  const className = `mt-0.5 h-5 w-5 shrink-0 ${ICON_STYLES[variant]}`
+  const className = 'h-4 w-4'
   if (variant === 'success') {
     return <CheckCircleIcon className={className} />
   }
@@ -39,12 +39,17 @@ export function Alert({ variant, title, children, className = '' }: AlertProps) 
   return (
     <div
       role={variant === 'error' ? 'alert' : 'status'}
-      className={`flex gap-2.5 rounded-lg border px-3.5 py-3 text-sm ${VARIANT_STYLES[variant]} ${className}`}
+      className={`flex gap-3 rounded-2xl border p-3.5 text-[0.95rem] leading-relaxed shadow-[inset_0_1px_0_rgb(255_255_255/0.55)] ${VARIANT_STYLES[variant]} ${className}`}
     >
-      <AlertIcon variant={variant} />
-      <div className="min-w-0 space-y-1">
+      <span
+        aria-hidden="true"
+        className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${ICON_BADGE[variant]}`}
+      >
+        <AlertIcon variant={variant} />
+      </span>
+      <div className="min-w-0 flex-1 space-y-1">
         {title ? <p className="font-semibold">{title}</p> : null}
-        <div className="leading-relaxed">{children}</div>
+        <div>{children}</div>
       </div>
     </div>
   )

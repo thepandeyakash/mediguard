@@ -6,6 +6,7 @@ import { OcrReview, type OcrStatus } from '../components/OcrReview'
 import { PrescriptionInput } from '../components/PrescriptionInput'
 import { InteractionOverview } from '../components/InteractionOverview'
 import { ReportPanel } from '../components/ReportPanel'
+import { StepProgress } from '../components/StepProgress'
 import { validateFile } from '../lib/fileValidation'
 import { findingKey, medicinePairKey } from '../lib/findings'
 import { checkDrugInteractions, explainFinding, extractPrescriptionText } from '../services/api'
@@ -230,22 +231,62 @@ export function Dashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen">
+      <a href="#workflow" className="skip-link">
+        Skip to the review steps
+      </a>
       <Header />
 
-      <main className="mx-auto w-full max-w-7xl px-4 pb-16 pt-8 sm:px-6 lg:px-8">
-        <div className="mb-6 max-w-3xl">
-          <h2 className="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">
-            Medication interaction review
-          </h2>
-          <p className="mt-1.5 text-sm leading-relaxed text-slate-600 sm:text-base">
-            Upload or enter a prescription, review each medicine, then check pairwise interactions
-            against the local DDInter dataset.
+      <main
+        id="workflow"
+        className="mx-auto w-full max-w-6xl px-4 pb-24 pt-10 sm:px-6 sm:pt-14 lg:px-8"
+      >
+        <div className="relative isolate animate-fade-up">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-16 left-1/2 -z-10 h-72 w-[46rem] max-w-full -translate-x-1/2 rounded-full bg-teal-200/25 blur-3xl"
+          />
+          <p className="inline-flex items-center gap-2 rounded-full border border-teal-700/15 bg-white/80 px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-teal-800 shadow-sm backdrop-blur">
+            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-teal-500" />
+            Medication review, step by step
           </p>
+          <h2 className="mt-4 max-w-3xl text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl lg:text-5xl">
+            Review a prescription for possible drug interactions
+          </h2>
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">
+            Add a prescription, check the text the computer read, confirm the medicine list, then
+            read the report. Nothing is checked until you confirm the list yourself.
+          </p>
+          <ul className="mt-6 flex flex-wrap gap-2 text-sm">
+            <li className="inline-flex items-center gap-1.5 rounded-full border border-slate-900/5 bg-white/80 px-3 py-1.5 text-slate-600 shadow-sm backdrop-blur">
+              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-teal-500" />
+              Partial local DDInter dataset
+            </li>
+            <li className="inline-flex items-center gap-1.5 rounded-full border border-slate-900/5 bg-white/80 px-3 py-1.5 text-slate-600 shadow-sm backdrop-blur">
+              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+              Synthetic prescriptions only
+            </li>
+            <li className="inline-flex items-center gap-1.5 rounded-full border border-slate-900/5 bg-white/80 px-3 py-1.5 text-slate-600 shadow-sm backdrop-blur">
+              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-slate-400" />
+              Research prototype, not a medical device
+            </li>
+          </ul>
         </div>
 
-        <div className="grid items-start gap-6 lg:grid-cols-12">
-          <div className="space-y-6 lg:col-span-5">
+        <div className="mt-8 animate-fade-up" style={{ animationDelay: '80ms' }}>
+          <StepProgress
+            hasFile={selectedFile !== null}
+            hasOcrText={ocrResult !== null}
+            isConfirmed={confirmed}
+            hasReport={report !== null}
+          />
+        </div>
+
+        <div className="mt-6 grid items-start gap-6 lg:grid-cols-12 lg:gap-7">
+          <div
+            className="min-w-0 animate-fade-up space-y-6 lg:col-span-5"
+            style={{ animationDelay: '140ms' }}
+          >
             <PrescriptionInput
               file={selectedFile}
               fileError={fileError}
@@ -268,7 +309,10 @@ export function Dashboard() {
             />
           </div>
 
-          <div className="space-y-6 lg:col-span-7">
+          <div
+            className="min-w-0 animate-fade-up lg:col-span-7"
+            style={{ animationDelay: '200ms' }}
+          >
             <CandidateList
               candidates={candidates}
               confirmed={confirmed}
@@ -279,17 +323,13 @@ export function Dashboard() {
               onConfirm={handleConfirm}
               onSetDdinterName={handleSetDdinterName}
             />
-
-            <InteractionOverview
-              report={report}
-              focusedFindingKey={focusedFindingKey}
-              onFindingFocus={setFocusedFindingKey}
-              onNodeSelect={handleNodeSelect}
-            />
           </div>
         </div>
 
-        <div className="mt-6">
+        <div
+          className="mt-10 animate-fade-up space-y-6"
+          style={{ animationDelay: '260ms' }}
+        >
           <ReportPanel
             confirmedCount={confirmed ? candidates.length : 0}
             report={report}
@@ -302,6 +342,13 @@ export function Dashboard() {
             explanationErrors={explanationErrors}
             onExplain={handleExplain}
             focusedFindingKey={focusedFindingKey}
+          />
+
+          <InteractionOverview
+            report={report}
+            focusedFindingKey={focusedFindingKey}
+            onFindingFocus={setFocusedFindingKey}
+            onNodeSelect={handleNodeSelect}
           />
         </div>
 

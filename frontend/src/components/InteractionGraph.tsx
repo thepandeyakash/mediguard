@@ -27,8 +27,8 @@ const SEVERITY_COLOR: Record<string, string> = {
 }
 
 const VIEWBOX_WIDTH = 640
-const VIEWBOX_HEIGHT = 400
-const NODE_RADIUS = 11
+const VIEWBOX_HEIGHT = 320
+const NODE_RADIUS = 10
 
 interface NodePosition {
   x: number
@@ -80,7 +80,7 @@ function buildNodePositions(nodeNames: string[]): Record<string, NodePosition> {
   }
 
   const center = { x: VIEWBOX_WIDTH / 2, y: VIEWBOX_HEIGHT / 2 }
-  const radius = 140
+  const radius = 110
   const step = (2 * Math.PI) / count
 
   nodeNames.forEach((name, index) => {
@@ -103,16 +103,16 @@ function buildNodePositions(nodeNames: string[]): Record<string, NodePosition> {
 
 function GraphEmptyState({ hasReport }: { hasReport: boolean }) {
   return (
-    <div className="flex min-h-[280px] flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50/80 px-6 py-10 text-center">
-      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-slate-400 ring-1 ring-slate-200">
-        <ClipboardIcon className="h-5 w-5" />
+    <div className="flex min-h-[240px] flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 px-6 py-10 text-center">
+      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white text-slate-500 ring-1 ring-slate-200">
+        <ClipboardIcon className="h-6 w-6" />
       </span>
-      <p className="mt-3 text-sm font-semibold text-slate-800">
+      <p className="mt-3 text-base font-semibold text-slate-900">
         {hasReport ? 'No resolvable medicine nodes' : 'No interaction graph yet'}
       </p>
       <p className="mt-1.5 max-w-sm text-sm leading-relaxed text-slate-600">
         {hasReport
-          ? 'No medicine names from this report could be placed on the graph. Review any names needing attention in the interaction report below.'
+          ? 'No medicine names from this report could be placed on the graph. Review any names needing attention in the interaction report above.'
           : 'Confirm at least two medicines and run the interaction check to see how their records connect.'}
       </p>
     </div>
@@ -154,10 +154,10 @@ export function InteractionGraph({
   }
 
   return (
-    <div className="overflow-x-auto rounded-xl border border-slate-200 bg-slate-50/60 p-2 sm:p-3">
+    <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-slate-50/70 p-3 sm:p-4">
       <svg
         viewBox={`0 0 ${VIEWBOX_WIDTH} ${VIEWBOX_HEIGHT}`}
-        className="h-auto w-full min-w-[520px] sm:min-w-0"
+        className="mx-auto h-auto w-full min-w-[520px] max-w-[760px] sm:min-w-0"
         role="group"
         aria-label="Interaction graph. Select a connection to jump to its finding."
       >
@@ -248,9 +248,9 @@ export function InteractionGraph({
                 x={position.labelX}
                 y={position.labelY}
                 textAnchor={position.labelAnchor}
-                fontSize={13}
-                fontWeight={500}
-                fill="#334155"
+                fontSize={14}
+                fontWeight={600}
+                fill="#1f2937"
                 stroke="#ffffff"
                 strokeWidth={4}
                 paintOrder="stroke"

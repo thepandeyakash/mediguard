@@ -1,7 +1,7 @@
 import { useRef, useState, type DragEvent, type FormEvent } from 'react'
 import { ACCEPT_ATTRIBUTE, MAX_UPLOAD_BYTES, formatFileSize } from '../lib/fileValidation'
 import { Alert } from './Alert'
-import { CloseIcon, FileIcon, PlusIcon, SpinnerIcon, UploadIcon } from './Icons'
+import { CloseIcon, FileIcon, LockIcon, PlusIcon, SpinnerIcon, UploadIcon } from './Icons'
 import { SectionCard } from './SectionCard'
 
 interface PrescriptionInputProps {
@@ -15,9 +15,9 @@ interface PrescriptionInputProps {
 }
 
 const inputClass =
-  'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 ' +
-  'placeholder:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 ' +
-  'focus:ring-teal-600/20'
+  'w-full rounded-xl border border-slate-300/90 bg-white px-3.5 py-3 text-base text-slate-900 ' +
+  'shadow-[inset_0_1px_2px_rgb(15_23_42/0.04)] placeholder:text-slate-400 ' +
+  'focus:border-teal-600 focus:outline-none focus:ring-4 focus:ring-teal-600/15'
 
 export function PrescriptionInput({
   file,
@@ -64,8 +64,9 @@ export function PrescriptionInput({
     <SectionCard
       id="prescription-input"
       step="1"
+      eyebrow="Upload or type"
       title="Prescription input"
-      description="Upload a prescription image or PDF for OCR, or type medicine names yourself."
+      description="Upload a photo or PDF and let the computer read it, or type the medicine names yourself."
     >
       <input
         ref={fileInputRef}
@@ -97,22 +98,22 @@ export function PrescriptionInput({
         }}
         onDragLeave={() => setIsDragging(false)}
         onDrop={handleDrop}
-        className={`flex w-full flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed px-4 py-7 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 ${
+        className={`group/drop flex w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-5 py-9 text-center transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-60 ${
           isDragging
-            ? 'border-teal-600 bg-teal-50'
-            : 'border-slate-300 bg-slate-50/70 hover:border-teal-500 hover:bg-teal-50/40'
+            ? 'scale-[0.995] border-teal-600 bg-teal-50 shadow-inner'
+            : 'border-slate-300 bg-slate-50/60 hover:border-teal-500 hover:bg-teal-50/40'
         }`}
       >
-        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-teal-700 ring-1 ring-slate-200">
-          <UploadIcon className="h-5 w-5" />
+        <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-teal-700 shadow-sm ring-1 ring-slate-900/5 transition-transform duration-200 group-hover/drop:-translate-y-0.5">
+          <UploadIcon className="h-7 w-7" />
         </span>
-        <span className="text-sm font-medium text-slate-800">
+        <span className="mt-1 text-base font-semibold text-slate-800">
           Drag and drop a prescription, or click to browse
         </span>
-        <span className="text-xs text-slate-500">
+        <span className="text-sm text-slate-500">
           PNG, JPG, JPEG, or PDF · up to {formatFileSize(MAX_UPLOAD_BYTES)}
         </span>
-        <span className="text-xs text-slate-500">
+        <span className="text-sm text-slate-500">
           Use synthetic or anonymized documents only.
         </span>
       </button>
@@ -124,16 +125,16 @@ export function PrescriptionInput({
       ) : null}
 
       {file ? (
-        <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-4">
-          <div className="flex items-start gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-slate-600 ring-1 ring-slate-200">
+        <div className="mt-4 overflow-hidden rounded-2xl border border-slate-900/5 bg-white shadow-soft">
+          <div className="flex items-start gap-3 p-3.5">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-700 ring-1 ring-inset ring-teal-700/10">
               <FileIcon className="h-5 w-5" />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium text-slate-900" title={file.name}>
+              <p className="truncate text-base font-medium text-slate-900" title={file.name}>
                 {file.name}
               </p>
-              <p className="mt-0.5 text-xs text-slate-500">
+              <p className="mt-0.5 text-sm text-slate-500">
                 {formatFileSize(file.size)} · {file.type || 'unknown type'}
               </p>
             </div>
@@ -142,42 +143,51 @@ export function PrescriptionInput({
               onClick={onRemoveFile}
               disabled={ocrLoading}
               aria-label="Remove selected file"
-              className="rounded-md p-1.5 text-slate-500 hover:bg-white hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-sm font-medium text-slate-600 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <CloseIcon className="h-4 w-4" />
+              Remove
             </button>
           </div>
 
-          <button
-            type="button"
-            onClick={onExtract}
-            disabled={ocrLoading}
-            className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {ocrLoading ? (
-              <>
-                <SpinnerIcon className="h-4 w-4 animate-spin" />
-                Extracting text…
-              </>
-            ) : (
-              'Extract text with OCR'
-            )}
-          </button>
-          <p className="mt-2 text-xs leading-relaxed text-slate-500">
-            The selected file is transmitted to OCR.space, a third-party service, for text
-            extraction.
-          </p>
+          <div className="border-t border-slate-900/5 bg-slate-50/70 p-3.5">
+            <button
+              type="button"
+              onClick={onExtract}
+              disabled={ocrLoading}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-teal-600 to-teal-700 px-4 py-3 text-base font-semibold text-white shadow-md shadow-teal-900/20 ring-1 ring-inset ring-white/10 hover:from-teal-700 hover:to-teal-800 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {ocrLoading ? (
+                <>
+                  <SpinnerIcon className="h-5 w-5 animate-spin" />
+                  Extracting text…
+                </>
+              ) : (
+                'Extract text with OCR'
+              )}
+            </button>
+            <p className="mt-2.5 flex items-start gap-1.5 text-sm leading-relaxed text-slate-500">
+              <LockIcon className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
+              <span>
+                The selected file is transmitted to OCR.space, a third-party service, for text
+                extraction.
+              </span>
+            </p>
+          </div>
         </div>
       ) : null}
 
-      <div className="mt-5 border-t border-slate-200 pt-5">
-        <p className="text-sm font-medium text-slate-800">Or enter a medicine manually</p>
-        <p className="mt-0.5 text-xs text-slate-500">
+      <div className="mt-5 rounded-2xl border border-slate-900/5 bg-slate-50/60 p-4">
+        <p className="text-base font-semibold text-slate-900">Or enter a medicine manually</p>
+        <p className="mt-1 text-sm leading-relaxed text-slate-500">
           Manual entries are added as candidates. They are not verified or analyzed.
         </p>
-        <form onSubmit={handleManualSubmit} className="mt-3 flex gap-2">
+        <form onSubmit={handleManualSubmit} className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-end">
           <div className="min-w-0 flex-1">
-            <label htmlFor="manual-medicine" className="sr-only">
+            <label
+              htmlFor="manual-medicine"
+              className="mb-1.5 block text-sm font-medium text-slate-700"
+            >
               Medicine name
             </label>
             <input
@@ -200,14 +210,14 @@ export function PrescriptionInput({
           </div>
           <button
             type="submit"
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2"
+            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-3 text-base font-semibold text-slate-800 shadow-sm hover:border-teal-400 hover:bg-teal-50 hover:text-teal-900"
           >
             <PlusIcon className="h-4 w-4" />
             Add
           </button>
         </form>
         {manualError ? (
-          <p id="manual-medicine-error" role="alert" className="mt-2 text-xs text-rose-700">
+          <p id="manual-medicine-error" role="alert" className="mt-2 text-sm text-rose-700">
             {manualError}
           </p>
         ) : null}

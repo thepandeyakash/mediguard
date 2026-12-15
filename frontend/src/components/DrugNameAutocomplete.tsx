@@ -9,9 +9,8 @@ interface DrugNameAutocompleteProps {
 }
 
 const inputClass =
-  'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 ' +
-  'placeholder:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 ' +
-  'focus:ring-teal-600/20'
+  'w-full rounded-lg border border-slate-300/90 bg-white px-3 py-2 text-base text-slate-900 ' +
+  'placeholder:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-4 focus:ring-teal-600/15'
 
 export function DrugNameAutocomplete({ label, onSelect }: DrugNameAutocompleteProps) {
   const [query, setQuery] = useState('')
@@ -77,8 +76,8 @@ export function DrugNameAutocomplete({ label, onSelect }: DrugNameAutocompletePr
   }
 
   return (
-    <div className="mt-2 rounded-lg border border-slate-200 bg-white p-2.5">
-      <label className="block text-xs font-medium text-slate-700">
+    <div className="mt-2">
+      <label className="block text-sm font-medium text-slate-600">
         {label}
         <input
           type="text"
@@ -86,31 +85,31 @@ export function DrugNameAutocomplete({ label, onSelect }: DrugNameAutocompletePr
           maxLength={100}
           onChange={(event) => handleQueryChange(event.target.value)}
           placeholder="Type at least 2 characters"
-          className={`mt-1 ${inputClass}`}
+          className={`mt-1.5 ${inputClass}`}
         />
       </label>
 
       {loading ? (
-        <p className="mt-1.5 text-xs text-slate-500">Searching DDInter names…</p>
+        <p className="mt-2 text-sm text-slate-500">Searching DDInter names…</p>
       ) : null}
 
       {error ? (
-        <p role="alert" className="mt-1.5 text-xs text-rose-700">
+        <p role="alert" className="mt-2 text-sm text-rose-700">
           {error}
         </p>
       ) : null}
 
       {suggestions.length > 0 ? (
-        <ul aria-label="DDInter name suggestions" className="mt-1.5 space-y-1">
+        <ul aria-label="DDInter name suggestions" className="mt-2 space-y-1.5">
           {suggestions.map((suggestion) => (
             <li key={`${suggestion.name}-${suggestion.ddinterId}`}>
               <button
                 type="button"
                 onClick={() => handleSelect(suggestion.name)}
-                className="flex w-full items-center justify-between gap-2 rounded-md border border-slate-200 px-2 py-1.5 text-left text-xs text-slate-800 hover:border-teal-300 hover:bg-teal-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
+                className="flex w-full items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-left text-base text-slate-900 shadow-sm hover:border-teal-400 hover:bg-teal-50/60"
               >
                 <span className="font-medium">{suggestion.name}</span>
-                <span className="shrink-0 text-xs text-slate-400">
+                <span className="shrink-0 rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-500">
                   {suggestion.ddinterId}
                 </span>
               </button>
@@ -120,12 +119,12 @@ export function DrugNameAutocomplete({ label, onSelect }: DrugNameAutocompletePr
       ) : null}
 
       {trimmed.length >= 2 && !loading && !error && suggestions.length === 0 ? (
-        <p className="mt-1.5 text-xs text-slate-500">
+        <p className="mt-2 text-sm text-slate-500">
           No matching name in the loaded DDInter list.
         </p>
       ) : null}
 
-      <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
+      <p className="mt-2 text-sm leading-relaxed text-slate-500">
         Suggestions come from the real loaded DDInter name list. {DDINTER_MATCH_NOTE}
       </p>
     </div>
